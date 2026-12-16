@@ -371,9 +371,8 @@ def is_under(path: str, prefixes: list[str]) -> bool:
 
 
 def is_test_path(path: str, test_prefixes: list[str]) -> bool:
-    normal = path.lstrip("./")
-    name = normal.rsplit("/", 1)[-1]
-    return is_under(normal, test_prefixes) or name.startswith("test_") or name.endswith("_test.py")
+    # Only the product test tree counts. template_tests/ is the template's own check.
+    return is_under(path, test_prefixes)
 
 
 def linked_stories(body: str) -> list[int]:

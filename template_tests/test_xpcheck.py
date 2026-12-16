@@ -70,6 +70,18 @@ class PullRequestTests(unittest.TestCase):
         errors = xpcheck.check_pr("Explain the board.", ["docs/practices.md"], self.config)
         self.assertEqual(errors, [])
 
+    def test_template_tests_are_not_product_code(self):
+        errors = xpcheck.check_pr(
+            "Add the checker.",
+            [
+                "template_tests/test_xpcheck.py",
+                "team.yaml",
+                ".github/workflows/pr-boundaries.yml",
+            ],
+            self.config,
+        )
+        self.assertEqual(errors, [])
+
     def test_product_pr_needs_a_story_and_a_test(self):
         errors = xpcheck.check_pr("Ship the timer.", ["src/pair_timer/__main__.py"], self.config)
         self.assertTrue(any(error.startswith("pr-story-link") for error in errors))
