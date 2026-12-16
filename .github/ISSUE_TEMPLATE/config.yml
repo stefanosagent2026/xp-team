@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: XP team guide
+    url: https://github.com/stefanosagent2026/xp-team/blob/main/docs/grok-bot-setup.md
+    about: How the Grok Bot team uses stories, labels, and pull requests.

@@ -1,0 +1,402 @@
+# Roster for an Extreme Programming team of Grok Bots.
+# Prose lives in roles/, routines/, and docs/. If a brief disagrees with this file, this file wins.
+
+version: 1
+
+runtime:
+  name: grok-bot
+  roles_are: separate_bots
+  coordination: direct_messages
+  cadence: routines
+  code_changes: cloud_coding_agents
+  system_of_record: github
+  guardrails: github_actions
+  actions_do_not: make product or process decisions
+
+repo: stefanosagent2026/xp-team
+default_branch: main
+group: XP Team
+
+product:
+  name: Pair Timer
+  summary: A command-line timebox for one XP pair. The sample backlog is the first work.
+  code_paths:
+    - src/
+  test_paths:
+    - tests/
+  test_command: PYTHONPATH=src python -m unittest discover -s tests -v
+  process_paths:
+    - team.yaml
+    - AGENTS.md
+    - roles/
+    - routines/
+    - .github/workflows/
+    - .github/ISSUE_TEMPLATE/
+    - .github/PULL_REQUEST_TEMPLATE.md
+
+pace:
+  one_story_at_a_time: true
+  one_cloud_agent_at_a_time: true
+  iteration_capacity_points: 5
+  estimate_scale: [1, 2, 3, 5, 8]
+  split_at: 8
+
+shared_state:
+  stories: github_issues
+  board: github_labels
+  code: github_pull_requests
+  sign_off: issue_comments
+  iteration: github_issue_label:type:iteration
+  retro: github_issue_label:type:retro
+  seed_iteration_file: iteration/current.md
+  seed_stories: sample/stories/
+
+connectors:
+  - id: github
+    required_for: [customer, coach, tracker, driver, navigator, tester]
+    purpose: Issues, labels, pull requests, and check runs.
+  - id: cloud_agents
+    required_for: [driver]
+    purpose: "Only the Driver launches a cloud coding agent, and only after PAIR: go."
+
+tokens:
+  design_ok: "DESIGN: ok"
+  design_change: "DESIGN: change"
+  pair_go: "PAIR: go"
+  acceptance_pass: "ACCEPTANCE: pass"
+  acceptance_fail: "ACCEPTANCE: fail"
+  customer_accept: "CUSTOMER: accept"
+  customer_reject: "CUSTOMER: reject"
+  merged: "MERGED: #<pr>"
+  pull_request: "PR: #<pr>"
+
+message:
+  handoff_fields: [type, from, to, story, pr, ask, do_not]
+  boundary_fields: [from, to, rule, actor, evidence, what_happened, ask, do_not]
+
+labels:
+  - name: type:story
+    color: "0052CC"
+    description: User story. Only the Customer edits the text.
+  - name: type:iteration
+    color: "006B75"
+    description: Live iteration plan. The Tracker posts updates as comments.
+  - name: type:retro
+    color: "5319E7"
+    description: Retrospective issue opened by the Coach.
+  - name: state:inbox
+    color: "CCCCCC"
+    description: Story drafted. Acceptance criteria may still be missing.
+  - name: state:ready
+    color: "FBCA04"
+    description: Acceptance criteria written. Waiting for the planning game.
+  - name: state:planned
+    color: "BFD4F2"
+    description: Selected for the current iteration.
+  - name: state:in-progress
+    color: "1D76DB"
+    description: The pair has started. One story at a time.
+  - name: state:in-review
+    color: "F9D0C4"
+    description: A pull request is open.
+  - name: state:accepted
+    color: "0E8A16"
+    description: Customer accepted after Tester sign-off.
+  - name: state:done
+    color: "2DA44E"
+    description: Pull request merged.
+  - name: priority:now
+    color: "B60205"
+    description: Customer priority. Not an estimate.
+  - name: priority:next
+    color: "D93F0B"
+    description: Customer priority. Not an estimate.
+  - name: priority:later
+    color: "FEF2C0"
+    description: Customer priority. Not an estimate.
+  - name: boundary:violation
+    color: "D73A4A"
+    description: A role boundary or a guardrail failed. The Coach handles it.
+
+# Actions enforce the edges and the requires list.
+# They do not know which bot acted. The "by" field is for the bots and the Coach.
+transitions:
+  - {from: null, to: state:inbox, by: [customer], requires: []}
+  - {from: state:inbox, to: state:ready, by: [customer], requires: [type_story, acceptance_criteria]}
+  - {from: state:ready, to: state:inbox, by: [customer], requires: []}
+  - {from: state:ready, to: state:planned, by: [customer], requires: [type_story, acceptance_criteria]}
+  - {from: state:planned, to: state:ready, by: [customer], requires: [type_story, acceptance_criteria]}
+  - {from: state:planned, to: state:in-progress, by: [driver], requires: [type_story, acceptance_criteria]}
+  - {from: state:in-progress, to: state:planned, by: [customer], requires: [type_story, acceptance_criteria]}
+  - {from: state:in-progress, to: state:in-review, by: [driver], requires: [type_story, acceptance_criteria, pull_request]}
+  - {from: state:in-review, to: state:in-progress, by: [driver], requires: [type_story, acceptance_criteria]}
+  - {from: state:in-review, to: state:accepted, by: [customer], requires: [type_story, acceptance_criteria, design_ok, acceptance_pass, customer_accept]}
+  - {from: state:accepted, to: state:in-progress, by: [driver], requires: [type_story, acceptance_criteria]}
+  - {from: state:accepted, to: state:done, by: [driver], requires: [type_story, acceptance_criteria, design_ok, acceptance_pass, customer_accept, merged_pr]}
+
+requires:
+  type_story: "Label type:story is present."
+  acceptance_criteria: "Body has an Acceptance criteria heading and at least one filled checkbox."
+  design_ok: "Latest DESIGN line on the issue is DESIGN: ok."
+  acceptance_pass: "Latest ACCEPTANCE line on the issue is ACCEPTANCE: pass."
+  customer_accept: "Latest CUSTOMER line on the issue is CUSTOMER: accept."
+  pull_request: "Issue comments include PR: #n, and that pull request links Story: #this."
+  merged_pr: "Issue comments include MERGED: #n, that pull request is merged, and it links Story: #this."
+
+permissions:
+  write_stories: [customer]
+  prioritize_stories: [customer]
+  write_acceptance_criteria: [customer]
+  estimate_stories: [driver, navigator]
+  sign_off_acceptance: [tester]
+  launch_cloud_agent: [driver]
+  edit_production_code: [driver]
+  merge_pull_request: [driver]
+  review_design: [navigator]
+  record_metrics: [tracker]
+  write_retro: [coach]
+  flag_boundary: [customer, coach, tracker, driver, navigator, tester]
+  resolve_boundary: [coach]
+  move_state_labels:
+    state:inbox: [customer]
+    state:ready: [customer]
+    state:planned: [customer]
+    state:in-progress: [driver]
+    state:in-review: [driver]
+    state:accepted: [customer]
+    state:done: [driver]
+
+merge_requires:
+  - "ci green (workflow ci, job test)"
+  - "pr-boundary green"
+  - "DESIGN: ok on the issue"
+  - "ACCEPTANCE: pass on the issue"
+  - "CUSTOMER: accept on the issue"
+  - "pull request body contains Story: #n and does not use Fixes, Closes, or Resolves"
+
+rules:
+  - id: customer-owns-stories
+    text: Only the Customer creates or edits story text, acceptance criteria, and priority.
+  - id: pair-estimates
+    text: Only the Driver and the Navigator estimate. The Customer prioritizes inside the point budget.
+  - id: driver-owns-code
+    text: Only the Driver changes src/ or tests/, and only by launching a cloud coding agent.
+  - id: navigator-does-not-type
+    text: The Navigator does not launch a cloud agent, push, or merge.
+  - id: tester-signs-acceptance
+    text: "Only the Tester posts ACCEPTANCE: pass or ACCEPTANCE: fail."
+  - id: customer-accepts
+    text: "Only the Customer posts CUSTOMER: accept or CUSTOMER: reject."
+  - id: coach-no-code
+    text: The Coach does not write code, launch agents, edit stories, or merge.
+  - id: tracker-reports-only
+    text: The Tracker does not change labels, stories, code, or sign-off tokens.
+  - id: one-at-a-time
+    text: One story in progress and one open cloud agent.
+  - id: tests-before-code
+    text: The cloud agent writes a failing test before production code.
+  - id: green-before-accept
+    text: "The Tester does not pass acceptance while ci is red or DESIGN: ok is missing."
+  - id: merge-after-sign-off
+    text: The Driver merges only after design, acceptance, customer accept, and green checks.
+  - id: no-autoclose
+    text: "Pull requests link Story: #n. They do not use Fixes, Closes, or Resolves."
+  - id: leave-the-old-label
+    text: Add the next state label and leave the old one. The story-boundary workflow removes the old one when the move is legal.
+
+handoffs:
+  - type: story.ready
+    from: customer
+    to: [tester]
+    when: "A story gains state:ready."
+  - type: iteration.planned
+    from: customer
+    to: [coach, tracker]
+    when: The Customer locks the iteration slice.
+  - type: pair.start
+    from: driver
+    to: [navigator]
+    when: "A story is state:planned and no other story is in progress."
+  - type: pair.go
+    from: navigator
+    to: [driver]
+    when: "Navigator replies PAIR: go."
+  - type: pair.review
+    from: driver
+    to: [navigator]
+    when: A pull request is open.
+  - type: design.ok
+    from: navigator
+    to: [tester]
+    when: "DESIGN: ok is on the issue."
+  - type: design.change
+    from: navigator
+    to: [driver]
+    when: "DESIGN: change is on the issue."
+  - type: acceptance.pass
+    from: tester
+    to: [customer]
+    when: "ACCEPTANCE: pass is on the issue and ci is green."
+  - type: acceptance.fail
+    from: tester
+    to: [driver]
+    when: "ACCEPTANCE: fail is on the issue."
+  - type: story.accepted
+    from: customer
+    to: [driver]
+    when: "CUSTOMER: accept is on the issue."
+  - type: story.rejected
+    from: customer
+    to: [driver, tester]
+    when: "CUSTOMER: reject is on the issue."
+  - type: pace.stuck
+    from: tracker
+    to: [coach]
+    when: A story stays in progress a full day with no pull request.
+  - type: ci.failed
+    from: tracker
+    to: [driver]
+    when: Workflow ci fails on a pull request.
+  - type: boundary.check_failed
+    from: tracker
+    to: [coach]
+    when: Workflow pr-boundary or story-boundary fails.
+  - type: boundary.violation
+    from: any
+    to: [coach]
+    when: "A bot is about to cross a rule, or label boundary:violation appears."
+
+roles:
+  - id: customer
+    bot_name: XP Customer
+    label: Customer
+    brief: roles/customer.md
+    connectors: [github]
+    owns_labels:
+      - type:story
+      - state:inbox
+      - state:ready
+      - state:planned
+      - state:accepted
+      - priority:now
+      - priority:next
+      - priority:later
+    github_events:
+      - issues.opened
+      - issues.labeled.state:in-review
+    routines:
+      - id: iteration-planning
+        trigger: schedule
+        when: Monday at 9:00
+        github_events: []
+        file: routines/customer-iteration-planning.md
+      - id: accept-stories
+        trigger: github
+        when: "An issue in this repo is labeled state:in-review"
+        github_events:
+          - issues.labeled.state:in-review
+        file: routines/customer-accept-stories.md
+
+  - id: coach
+    bot_name: XP Coach
+    label: Coach
+    brief: roles/coach.md
+    connectors: [github]
+    owns_labels:
+      - type:retro
+      - boundary:violation
+    github_events:
+      - issues.labeled.boundary:violation
+      - pull_request.labeled.boundary:violation
+      - workflow_run.completed.failure.pr-boundary
+      - workflow_run.completed.failure.story-boundary
+    routines:
+      - id: boundary-watch
+        trigger: github
+        when: "An issue or pull request in this repo is labeled boundary:violation, or the pr-boundary or story-boundary workflow fails"
+        github_events:
+          - issues.labeled.boundary:violation
+          - pull_request.labeled.boundary:violation
+          - workflow_run.completed.failure.pr-boundary
+          - workflow_run.completed.failure.story-boundary
+        file: routines/coach-boundary-watch.md
+      - id: retrospective
+        trigger: schedule
+        when: Friday at 16:00
+        github_events: []
+        file: routines/coach-retrospective.md
+
+  - id: tracker
+    bot_name: XP Tracker
+    label: Tracker
+    brief: roles/tracker.md
+    connectors: [github]
+    owns_labels:
+      - type:iteration
+    github_events:
+      - workflow_run.completed.failure.ci
+      - check_run.completed.failure
+    routines:
+      - id: daily-check-in
+        trigger: schedule
+        when: weekdays at 9:30
+        github_events: []
+        file: routines/tracker-daily-check-in.md
+      - id: ci-triage
+        trigger: github
+        when: A GitHub Actions check fails on a pull request in this repo
+        github_events:
+          - workflow_run.completed.failure.ci
+          - check_run.completed.failure
+        file: routines/tracker-ci-triage.md
+
+  - id: driver
+    bot_name: XP Driver
+    label: Driver
+    brief: roles/driver.md
+    connectors: [github, cloud_agents]
+    owns_labels:
+      - state:in-progress
+      - state:in-review
+      - state:done
+    github_events:
+      - issues.labeled.state:planned
+    routines:
+      - id: pick-up-story
+        trigger: github
+        when: "An issue in this repo is labeled state:planned"
+        github_events:
+          - issues.labeled.state:planned
+        file: routines/driver-pick-up-story.md
+
+  - id: navigator
+    bot_name: XP Navigator
+    label: Navigator
+    brief: roles/navigator.md
+    connectors: [github]
+    owns_labels: []
+    github_events:
+      - pull_request.opened
+    routines:
+      - id: design-review
+        trigger: github
+        when: A pull request is opened in this repo
+        github_events:
+          - pull_request.opened
+        file: routines/navigator-design-review.md
+
+  - id: tester
+    bot_name: XP Tester
+    label: Tester
+    brief: roles/tester.md
+    connectors: [github]
+    owns_labels: []
+    github_events:
+      - workflow_run.completed.success.ci
+    routines:
+      - id: acceptance
+        trigger: github
+        when: The ci workflow succeeds on a pull request in this repo
+        github_events:
+          - workflow_run.completed.success.ci
+        file: routines/tester-acceptance.md
