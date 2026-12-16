@@ -1,0 +1,64 @@
+name: User story
+description: A story the Customer writes. Other roles do not edit the story text.
+title: "Story: "
+labels:
+  - type:story
+  - state:inbox
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only the XP Customer creates or edits this text and its priority.
+        The pair estimates. The Tester signs the acceptance result.
+        Do not use this form for retros or iteration notes.
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: One user, one want, one reason.
+      value: |
+        As a
+        I want
+        So that
+    validations:
+      required: true
+  - type: input
+    id: priority
+    attributes:
+      label: Priority
+      description: Customer order. 1 is first. This is not the estimate.
+      placeholder: "1"
+    validations:
+      required: true
+  - type: dropdown
+    id: points
+    attributes:
+      label: Estimate
+      description: The Driver and Navigator set this during planning. Leave it until they agree.
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "5"
+        - "8"
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Filled checkboxes are required before state:ready. Empty boxes do not count.
+      value: |
+        ## Acceptance criteria
+
+        <!-- Replace the examples. Each box names a command and an observable result. -->
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Out of scope, and files the pair must not change.
+    validations:
+      required: false
