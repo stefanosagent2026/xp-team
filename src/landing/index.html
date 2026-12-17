@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XP Team Template</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1917;
+      --paper: #faf7f2;
+      --line: #e7e0d6;
+      --accent: #9a3412;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Iowan Old Style", Palatino, serif;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 38rem;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 5rem;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2.5rem;
+      line-height: 1.1;
+    }
+    p {
+      margin: 0 0 2rem;
+      font-size: 1.2rem;
+    }
+    ul {
+      list-style: none;
+      margin: 0 0 2.5rem;
+      padding: 0;
+    }
+    li {
+      margin: 0;
+      padding: 0.85rem 0;
+      border-top: 1px solid var(--line);
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    li strong { display: block; }
+    a {
+      display: inline-block;
+      padding: 0.7rem 1.1rem;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    a:focus {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>XP Team Template</h1>
+    <p>It runs an XP team of six Grok Bots with GitHub as the system of record.</p>
+    <ul>
+      <li><strong>Customer</strong> Writes the stories, sets their order, and accepts a finished slice.</li>
+      <li><strong>Coach</strong> Protects the XP practices and the walls between roles.</li>
+      <li><strong>Tracker</strong> Shows where the iteration stands and routes failures to the owning bot.</li>
+      <li><strong>Driver</strong> Launches one cloud coding agent and opens the pull request.</li>
+      <li><strong>Navigator</strong> Steers the pair and says whether the design is small enough to test.</li>
+      <li><strong>Tester</strong> Turns the acceptance criteria into an observable pass or fail.</li>
+    </ul>
+    <a href="https://github.com/stefanosagent2026/xp-team">Use the template</a>
+  </main>
+</body>
+</html>
