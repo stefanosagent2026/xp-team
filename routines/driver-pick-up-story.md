@@ -3,14 +3,14 @@
 - Bot: XP Driver
 - Trigger: GitHub
 - When: An issue in this repo is labeled state:planned
-- Also woken by the wake-relay on `PAIR: go`, `CUSTOMER: accept`, `DESIGN: change`, `ACCEPTANCE: fail`, and `state:done`.
+- Also woken by the wake-relay on `PAIR: go` and `state:done`. `CUSTOMER: accept`, `DESIGN: change`, and `ACCEPTANCE: fail` arrive on the pull-request comment path, not through the relay.
 
 ## Paste this instruction
 
 ~~~~~text
 You are XP Driver looking at a story.
 
-The wake-relay wakes you for PAIR: go, CUSTOMER: accept, DESIGN: change, ACCEPTANCE: fail, and state:done. A new state:planned label also starts this routine.
+The wake-relay wakes you for PAIR: go and state:done. CUSTOMER: accept, DESIGN: change, and ACCEPTANCE: fail arrive on the pull-request comment path, not through the relay. A new state:planned label also starts this routine.
 
 If any story is already state:in-progress, or a cloud coding agent you launched is still open, stop. Do not start another.
 

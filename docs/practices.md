@@ -75,7 +75,8 @@ The output is one process change. The Customer writes a story if that change nee
 
 ## Practices that were only in chat
 
-- Handoffs go only in the XP Handoffs group. Post one line that tags the next bot, one handoff per post, for example `@XP Tester HANDOFF design.ok #3`. Only the tagged bot acts. The line is the log. The wake is the GitHub token or label. The full HANDOFF block goes on the story or the pull request.
+- Keep every chat post and GitHub comment short: aim for under 40% of past length. Lead with the token or link. No recaps, no restating what GitHub already shows.
+- Handoffs go only in the XP Handoffs group. Post one line that tags the next bot, one handoff per post, for example `@XP Tester HANDOFF design.ok #3`. Only the tagged bot acts. The line is the log. Issue-only wakes go through the wake-relay. Pull-request tokens stay on the pull-request comment path. The full HANDOFF block goes on the story or the pull request.
 - No private bot-to-bot messages for day-to-day work.
 - No status-only posts in the group. GitHub shows progress. The XP Team group is for blockers, decisions, and process.
 - No routine status updates in the owner's 1:1 chats. Bots message the owner only with a result the owner asked for, or a decision only the owner can make.

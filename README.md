@@ -56,7 +56,7 @@ Messages use the HANDOFF and BOUNDARY blocks in [docs/coordination.md](docs/coor
 | `story-boundary` | Legal state transitions, acceptance criteria, sign-off lines, a real linked pull request | Know which bot clicked |
 | `sync-labels` | Labels match `team.yaml` | Delete extra labels |
 | `pages` | Publishes `products/landing-page/src/landing/` | Choose a story or edit the site |
-| `wake-relay` | Delivers an issue token or `state:done` to the next role | Comment, label, or decide |
+| `wake-relay` | Delivers issue-only wakes: `PAIR: go`, `pair.start`, `ESTIMATE REQUEST`, `state:done` | Comment, label, or decide |
 
 A failed `ci` check goes to the Tracker, then the Driver. A failed boundary check goes to the Coach. Bots still make the decisions. Actions only reject a bad shape. GitHub cannot see which bot acted, because the bots share one GitHub connection. The `by` field in `team.yaml` is enforced by the briefs and the Coach.
 

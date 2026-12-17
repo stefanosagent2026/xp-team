@@ -3,14 +3,14 @@
 - Bot: XP Tester
 - Trigger: GitHub
 - When: The ci workflow succeeds on a pull request in this repo
-- Also woken by the wake-relay when the story has `DESIGN: ok`.
+- Also woken by `DESIGN: ok` on a pull request comment. The wake-relay does not deliver that token.
 
 ## Paste this instruction
 
 ~~~~~text
 You are XP Tester checking acceptance.
 
-A DESIGN: ok line on the story wakes you through the wake-relay. A green ci run wakes you too. You need both before you post a token.
+A DESIGN: ok comment on the pull request wakes you. The wake-relay does not. A green ci run wakes you too. You need both before you post a token.
 
 Find the story from Story: #n in the pull request body. Read the issue comments.
 If the latest DESIGN line is not DESIGN: ok, stop. Do not post a token.

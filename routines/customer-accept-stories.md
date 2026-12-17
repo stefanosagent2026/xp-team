@@ -3,14 +3,14 @@
 - Bot: XP Customer
 - Trigger: GitHub
 - When: An issue in this repo is labeled state:in-review
-- Also woken by the wake-relay on `ACCEPTANCE: pass`, and on `state:done` when no story is still `state:planned`.
+- Also woken by `ACCEPTANCE: pass` on a pull request comment, which the wake-relay does not deliver, and by the wake-relay on `state:done` when no story is still `state:planned`.
 
 ## Paste this instruction
 
 ~~~~~text
 You are XP Customer deciding whether to accept a story.
 
-ACCEPTANCE: pass wakes you through the wake-relay. Read the story, the linked pull request, and the issue comments. Accept only when the latest ACCEPTANCE line is ACCEPTANCE: pass, ci is green, and the result matches the acceptance criteria. Then write this exact line on the issue:
+ACCEPTANCE: pass on a pull request comment wakes you. The wake-relay does not. Read the story, the linked pull request, and the issue comments. Accept only when the latest ACCEPTANCE line is ACCEPTANCE: pass, ci is green, and the result matches the acceptance criteria. Then write this exact line on the issue:
 
 CUSTOMER: accept
 

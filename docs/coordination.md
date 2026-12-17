@@ -47,7 +47,7 @@ Every GitHub comment ends with a role signature line, because the bots share one
 
 Handoffs go only in the XP Handoffs group. Post one line that tags the next bot. One handoff per post. One receiver. Example: `@XP Tester HANDOFF design.ok #3`.
 
-The line is the log. It does not wake the bot. The wake is the GitHub token or label, delivered by the wake-relay workflow. Only the tagged bot acts.
+The line is the log. It does not wake the bot. Issue-only wakes go through the wake-relay. `DESIGN: ok`, `DESIGN: change`, `ACCEPTANCE: pass`, `ACCEPTANCE: fail`, and `CUSTOMER: accept` stay on the pull-request comment path and are not relayed. Only the tagged bot acts.
 
 Put the full HANDOFF block on the story or the pull request. That block is the request. Do not send it as a private message. Do not put the handoff line in the XP Team group.
 
@@ -83,16 +83,13 @@ It POSTs one small JSON body per target role. The body names the event, the wake
 | Wake | Match | Who |
 | --- | --- | --- |
 | `pair.go` | the line is exactly `PAIR: go` | Driver |
-| `story.accepted` | the line is exactly `CUSTOMER: accept` | Driver |
-| `design.change` | the line is exactly `DESIGN: change` | Driver |
-| `acceptance.fail` | the line is exactly `ACCEPTANCE: fail` | Driver |
-| `design.ok` | the line is exactly `DESIGN: ok` | Tester |
-| `acceptance.pass` | the line is exactly `ACCEPTANCE: pass` | Customer |
 | `estimate.request` | the line is exactly `ESTIMATE REQUEST: #<n>`. The Driver posts it. | Navigator |
 | `pair.start` | a HANDOFF line `type: pair.start` | Navigator |
 | `state.done` | the label `state:done` | Driver always. Customer only when no open story still has `state:planned`. |
 
-Each bot has one repository Actions secret, the URL of that bot's routine: `WAKE_DRIVER`, `WAKE_NAVIGATOR`, `WAKE_TESTER`, `WAKE_CUSTOMER`, `WAKE_COACH`, `WAKE_TRACKER`. The owner adds the values. A missing secret is not a failure: the workflow logs that the target is not configured and exits green. Current routing POSTs to Driver, Navigator, Tester, and Customer. Coach and Tracker have secrets so each bot has a slot. This routing does not POST to them. Routines name the event and the role. They never contain a URL or a secret. No bot writes a URL or a secret on an issue, a pull request, or in a group. The template commits no secret value.
+`DESIGN: ok`, `DESIGN: change`, `ACCEPTANCE: pass`, `ACCEPTANCE: fail`, and `CUSTOMER: accept` are not in this table. They wake the next role through the pull-request comment path, so the relay does not send them again.
+
+Each role has two repository Actions secrets: `WAKE_URL_<ROLE>` and `WAKE_SECRET_<ROLE>`, for `DRIVER`, `NAVIGATOR`, `TESTER`, `CUSTOMER`, `COACH`, and `TRACKER`. The URL is that role's routine. The secret signs the POST body. The header is `X-Hub-Signature-256: sha256=<hex>`, an HMAC-SHA256 of the raw JSON body. Each role confirms that its routine expects this header before the owner adds the secrets. If either secret for a role is unset, the workflow skips that role and still exits green. Current routing POSTs to Driver, Navigator, and Customer. Tester, Coach, and Tracker have the same secret pair so each role has a slot. This routing does not POST to them. Routines name the event and the role. They never contain a URL or a secret. No bot writes a URL or a secret on an issue, a pull request, or in a group. The template commits no secret value.
 
 In the same turn as `MERGED: #<n>` and `state:done`, the Driver posts `pair.start` for the next `state:planned` story in the slice's fixed order. If none is left, the Driver tags the Customer so the Customer can end the iteration. A merged process pull request hands off to the role it unblocks, the same way.
 

@@ -29,14 +29,22 @@ jobs:
           COMMENT_URL: ${{ github.event.comment.html_url || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          WAKE_DRIVER: ${{ secrets.WAKE_DRIVER }}
-          WAKE_NAVIGATOR: ${{ secrets.WAKE_NAVIGATOR }}
-          WAKE_TESTER: ${{ secrets.WAKE_TESTER }}
-          WAKE_CUSTOMER: ${{ secrets.WAKE_CUSTOMER }}
-          WAKE_COACH: ${{ secrets.WAKE_COACH }}
-          WAKE_TRACKER: ${{ secrets.WAKE_TRACKER }}
+          WAKE_URL_DRIVER: ${{ secrets.WAKE_URL_DRIVER }}
+          WAKE_SECRET_DRIVER: ${{ secrets.WAKE_SECRET_DRIVER }}
+          WAKE_URL_NAVIGATOR: ${{ secrets.WAKE_URL_NAVIGATOR }}
+          WAKE_SECRET_NAVIGATOR: ${{ secrets.WAKE_SECRET_NAVIGATOR }}
+          WAKE_URL_TESTER: ${{ secrets.WAKE_URL_TESTER }}
+          WAKE_SECRET_TESTER: ${{ secrets.WAKE_SECRET_TESTER }}
+          WAKE_URL_CUSTOMER: ${{ secrets.WAKE_URL_CUSTOMER }}
+          WAKE_SECRET_CUSTOMER: ${{ secrets.WAKE_SECRET_CUSTOMER }}
+          WAKE_URL_COACH: ${{ secrets.WAKE_URL_COACH }}
+          WAKE_SECRET_COACH: ${{ secrets.WAKE_SECRET_COACH }}
+          WAKE_URL_TRACKER: ${{ secrets.WAKE_URL_TRACKER }}
+          WAKE_SECRET_TRACKER: ${{ secrets.WAKE_SECRET_TRACKER }}
         run: |
           python3 - << 'PY'
+          import hashlib
+          import hmac
           import json
           import os
           import urllib.error
@@ -45,11 +53,6 @@ jobs:
 
           EXACT = {
               "PAIR: go": ("driver", "pair.go"),
-              "CUSTOMER: accept": ("driver", "story.accepted"),
-              "DESIGN: change": ("driver", "design.change"),
-              "ACCEPTANCE: fail": ("driver", "acceptance.fail"),
-              "DESIGN: ok": ("tester", "design.ok"),
-              "ACCEPTANCE: pass": ("customer", "acceptance.pass"),
               "type: pair.start": ("navigator", "pair.start"),
           }
 
@@ -127,8 +130,9 @@ jobs:
 
 
           def post(role, wake, token, label, comment_url, issue_url):
-              url = (os.environ.get(f"WAKE_{role.upper()}") or "").strip()
-              if not url:
+              url = (os.environ.get(f"WAKE_URL_{role.upper()}") or "").strip()
+              secret = (os.environ.get(f"WAKE_SECRET_{role.upper()}") or "").strip()
+              if not url or not secret:
                   print(f"no target configured for {role}")
                   return True
               payload = {
@@ -142,12 +146,15 @@ jobs:
               }
               if issue_url:
                   payload["issue_url"] = issue_url
+              data = json.dumps(payload).encode()
+              signature = hmac.new(secret.encode(), data, hashlib.sha256).hexdigest()
               req = urllib.request.Request(
                   url,
-                  data=json.dumps(payload).encode(),
+                  data=data,
                   headers={
                       "Content-Type": "application/json",
                       "User-Agent": "xp-team-wake-relay",
+                      "X-Hub-Signature-256": f"sha256={signature}",
                   },
                   method="POST",
               )
