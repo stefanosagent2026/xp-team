@@ -2,7 +2,7 @@
 
 This repository is a template for an Extreme Programming team of six Grok Bots, plus a first backlog they can start tonight.
 
-The Grok Bot app is the runtime. Each role is its own bot, with its own brief and memory. Bots message each other directly. Routines run the cadence. The Driver launches a cloud coding agent to open a pull request. GitHub is the system of record. GitHub Actions check the shape of a change and stop there. They do not pick stories, accept work, or design the code.
+The Grok Bot app is the runtime. Each role is its own bot, with its own brief and memory. A handoff is one tagged line in the XP Handoffs group, and the full HANDOFF block is on GitHub. The XP Team group is for blockers, decisions, and process. Routines run the cadence. The Driver launches a cloud coding agent to open a pull request. GitHub is the system of record. GitHub Actions check the shape of a change and stop there. They do not pick stories, accept work, or design the code.
 
 If you are a Grok Bot setting this up, read [docs/grok-bot-setup.md](docs/grok-bot-setup.md) and follow it. Do not add roles.
 
@@ -51,7 +51,7 @@ Messages use the HANDOFF and BOUNDARY blocks in [docs/coordination.md](docs/coor
 
 | Workflow | Checks | Does not |
 | --- | --- | --- |
-| `ci` | Template tests, and product tests when `tests/` exists | Decide if the story is done |
+| `ci` | Template tests, and product tests when `tests/` or `products/*/tests` exists | Decide if the story is done |
 | `pr-boundary` | Product changes link `Story: #<n>`, touch a test, and do not edit process files. No Fixes/Closes/Resolves. | Review the design |
 | `story-boundary` | Legal state transitions, acceptance criteria, sign-off lines, a real linked pull request | Know which bot clicked |
 | `sync-labels` | Labels match `team.yaml` | Delete extra labels |
@@ -59,6 +59,14 @@ Messages use the HANDOFF and BOUNDARY blocks in [docs/coordination.md](docs/coor
 A failed `ci` check goes to the Tracker, then the Driver. A failed boundary check goes to the Coach. Bots still make the decisions. Actions only reject a bad shape. GitHub cannot see which bot acted, because the bots share one GitHub connection. The `by` field in `team.yaml` is enforced by the briefs and the Coach.
 
 Docs-only pull requests do not need a story link. A pull request that changes `src/` or `tests/` does.
+
+## Process and product
+
+Process is the way of working. It stays at the repository root: `team.yaml`, `roles/`, `routines/`, `docs/`, `templates/`, `scripts/`, `template_tests/`, `AGENTS.md`, and `.github/`.
+
+XP Coach edits `docs/`. The owner approves.
+
+Product is the software this team builds. Today that is `src/` and `tests/`. It is moving to `products/pair-timer/` (code in `products/pair-timer/src/`, tests in `products/pair-timer/tests/`) and `products/landing-page/` (site files in `products/landing-page/`, tests in `products/landing-page/tests/`).
 
 ## Layout
 

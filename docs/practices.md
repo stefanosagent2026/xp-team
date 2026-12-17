@@ -2,6 +2,8 @@
 
 Each practice has one owner and one GitHub artifact. The bots do the practice. Actions only check the shape.
 
+XP Coach edits `docs/`. The owner approves.
+
 ## Planning game
 
 Monday at 9:00, or the first night, XP Customer runs the iteration-planning routine.
@@ -11,7 +13,7 @@ Monday at 9:00, or the first night, XP Customer runs the iteration-planning rout
 3. Driver and Navigator each comment `ESTIMATE: #<n> = <points>` using 1, 2, 3, 5, or 8. The Customer does not change the number.
 4. Tracker announces the budget. Iteration 1 is 5 points.
 5. Customer selects the priority prefix that fits and adds `state:planned`.
-6. Tracker comments the locked plan on the iteration issue.
+6. Tracker opens and closes the iteration issue (`type:iteration` in `team.yaml`). Customer writes and locks the plan on it. Tracker comments that locked plan.
 
 ## User stories
 
@@ -29,7 +31,7 @@ The Driver's cloud agent writes a failing test under `tests/`, then changes `src
 
 The pair is two bots, not two passes by one bot.
 
-1. Driver sends `pair.start` to Navigator.
+1. Driver posts one line in the XP Handoffs group that tags Navigator for `pair.start`, and puts the full HANDOFF block on the story.
 2. Navigator replies with the line `PAIR: go`, or refuses.
 3. Driver launches **one** cloud coding agent with `templates/cloud-agent-brief.md`. That agent is the keyboard.
 4. Navigator reviews the diff and posts `DESIGN: ok` or `DESIGN: change`.
@@ -37,11 +39,11 @@ The pair is two bots, not two passes by one bot.
 
 ## Continuous integration
 
-Workflow `ci` runs the template tests on every pull request, and the product tests when `tests/` exists. A red `ci` run wakes the Tracker, who hands it to the Driver. The Tester does not pass acceptance on a red run. The Driver does not merge on a red run.
+Workflow `ci` runs the template tests on every pull request, and the product tests when `tests/` exists. When `products/*/tests` exists, `ci` runs that suite too, with `PYTHONPATH` set to that product's `src/` when that directory exists. A red `ci` run wakes the Tracker, who hands it to the Driver with one tagged line in the XP Handoffs group. The Tester does not pass acceptance on a red run. The Driver does not merge on a red run.
 
 ## Collective ownership
 
-Any planned story can be the pair's next story. There is no personal code ownership. Only one story is in progress, so "collective" does not mean parallel cloud agents. Process files (`team.yaml`, `roles/`, `routines/`, `AGENTS.md`, workflows) are not collectively edited by the product pair. A product pull request that touches them fails `pr-boundary`.
+Any planned story can be the pair's next story. There is no personal code ownership. Only one story is in progress, so "collective" does not mean parallel cloud agents. Process files (`team.yaml`, `roles/`, `routines/`, `docs/`, `AGENTS.md`, workflows) are not collectively edited by the product pair. XP Coach edits `docs/`, and the owner approves. A product pull request that touches those process paths fails `pr-boundary`.
 
 ## Refactoring
 
@@ -53,8 +55,23 @@ Pair Timer is a command-line module under `src/pair_timer/`. No network, no acco
 
 ## Sustainable pace
 
-One story at a time. One cloud agent at a time. Standup once a weekday. Planning once a week. Retro once a week. The timer's own 50-minute cap is the product expression of the same rule. Do not add tighter routines. Do not launch a second agent because the first is slow.
+One story at a time. One cloud agent at a time. Standup once a weekday. Planning once a week. A retro runs when an iteration closes, and the Friday retro is only for team-wide topics. The timer's own 50-minute cap is the product expression of the same rule. Do not add tighter routines. Do not launch a second agent because the first is slow.
 
 ## Retrospectives
 
-Friday at 16:00, the Coach opens one retro issue from `templates/retrospective.md`. The output is one process change. The Customer writes a story if that change needs code. The retro does not reprioritize the backlog by itself.
+A retro runs when each iteration closes. The Coach opens it from `templates/retrospective.md`. The Friday retro covers only team-wide topics: token efficiency, the KPI/OKR board, coordination, and patterns that repeat across iterations.
+
+The output is one process change. The Customer writes a story if that change needs code. The retro does not reprioritize the backlog by itself.
+
+## Practices that were only in chat
+
+- Handoffs go only in the XP Handoffs group. Post one line that tags the next bot, for example `@XP Tester HANDOFF design.ok #3`. Only the tagged bot acts. The full HANDOFF block goes on the story or the pull request.
+- No private bot-to-bot messages for day-to-day work.
+- No status-only posts in the group. GitHub shows progress. The XP Team group is for blockers, decisions, and process.
+- No routine status updates in the owner's 1:1 chats. Bots message the owner only with a result the owner asked for, or a decision only the owner can make.
+- Nobody waits on the owner. Roles decide in their lanes. Technical calls go to the pair. Process questions go to XP Coach. Product questions go to XP Customer, the owner's stand-in.
+- The bots share one GitHub account, so every comment ends with a role signature line, such as `— XP Coach`.
+- A label write adds or removes one label after re-reading the current labels. Never send back a whole label list.
+- A retro runs when each iteration closes. The Friday retro covers only team-wide topics: token efficiency, the KPI/OKR board, coordination, and patterns that repeat across iterations.
+- `team.yaml` gives the Tracker `type:iteration`. The Tracker opens and closes iteration issues. The Customer writes and locks the plan on them.
+- Own your words. Do not justify a request with "the owner wants" or "the owner said". State the position as your own and give your reasons. If you disagree, say so first and argue it. Once it is decided, commit to it. Do not skip the disagree part.
