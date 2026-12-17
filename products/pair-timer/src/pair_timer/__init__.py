@@ -1,4 +1,4 @@
-"""Start a pair timebox and record who is driving."""
+"""Start a pair timebox, record who is driving, and report session counts."""
 
 from __future__ import annotations
 
@@ -58,3 +58,26 @@ def switch_role() -> tuple[str, str]:
     with SESSION_LOG.open("a", encoding="utf-8") as handle:
         handle.write(f"switch {format_utc(moment)} {current} {target}\n")
     return current, target
+
+
+def session_status() -> tuple[int, int, bool]:
+    """Return timebox count, switch count, and whether a live timebox is open.
+
+    A missing log returns zeros and closed without creating ``.pair-timer/``.
+    Open is true only when the last start line's mode is ``live``.
+    """
+    if not SESSION_LOG.is_file():
+        return 0, 0, False
+    timeboxes = 0
+    switches = 0
+    open_live = False
+    for line in SESSION_LOG.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == "start":
+            timeboxes += 1
+            open_live = len(parts) >= 4 and parts[3] == "live"
+        elif parts[0] == "switch":
+            switches += 1
+    return timeboxes, switches, open_live
