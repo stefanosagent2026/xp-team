@@ -1,4 +1,4 @@
-"""Start a pair timebox of 1 to 50 minutes."""
+"""Start a pair timebox and record who is driving."""
 
 from __future__ import annotations
 
@@ -38,3 +38,23 @@ def start_timebox(minutes: int = TIMEBOX_MINUTES, dry_run: bool = False) -> str:
     with SESSION_LOG.open("a", encoding="utf-8") as handle:
         handle.write(f"start {format_utc(started)} {minutes} {mode}\n")
     return format_utc(ended)
+
+
+def switch_role() -> tuple[str, str]:
+    """Flip the recorded role and append one switch line.
+
+    The current role is the ``to`` field of the last ``switch`` line, or
+    ``navigator`` when the log has no switch line yet.
+    """
+    current = "navigator"
+    if SESSION_LOG.is_file():
+        for line in SESSION_LOG.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if len(parts) == 4 and parts[0] == "switch":
+                current = parts[3]
+    target = "driver" if current == "navigator" else "navigator"
+    moment = datetime.now(timezone.utc).replace(microsecond=0)
+    SESSION_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with SESSION_LOG.open("a", encoding="utf-8") as handle:
+        handle.write(f"switch {format_utc(moment)} {current} {target}\n")
+    return current, target

@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import sys
 
-from pair_timer import TIMEBOX_MINUTES, TimeboxRefused, start_timebox
+from pair_timer import TIMEBOX_MINUTES, TimeboxRefused, start_timebox, switch_role
 
 USAGE = "usage: python -m pair_timer start [--minutes N] [--dry-run]"
 
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["switch"]:
+        source, target = switch_role()
+        print(f"switch: {source} -> {target}")
+        return 0
     parsed = _parse_start(args)
     if parsed is None:
         print(USAGE, file=sys.stderr)
