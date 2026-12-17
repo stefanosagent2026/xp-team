@@ -61,6 +61,8 @@ One story at a time. One cloud agent at a time. Standup once a weekday. Planning
 
 A retro runs when each iteration closes. The Coach opens it from `templates/retrospective.md`. The Friday retro covers only team-wide topics: token efficiency, the KPI/OKR board, coordination, and patterns that repeat across iterations.
 
+Retros use a blind first round with Coach last. The retro kickoff states the facts and the questions only, with no preferred fix. Each role writes its keep / try / root cause before reading the other replies. The Coach posts its own view and the synthesis only after every role has replied.
+
 The output is one process change. The Customer writes a story if that change needs code. The retro does not reprioritize the backlog by itself.
 
 ## Practices that were only in chat
