@@ -19,10 +19,11 @@ def format_utc(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def start_timebox(minutes: int = TIMEBOX_MINUTES) -> str:
-    """Record a live timebox and return its UTC end time.
+def start_timebox(minutes: int = TIMEBOX_MINUTES, dry_run: bool = False) -> str:
+    """Record a timebox and return its UTC end time.
 
     Values outside 1 to 50 raise before the session log is created or appended.
+    A dry run writes ``dry-run`` and does not sleep. A live start still writes ``live``.
     """
     if minutes > MAX_TIMEBOX_MINUTES:
         raise TimeboxRefused("refused: sustainable pace")
@@ -32,7 +33,8 @@ def start_timebox(minutes: int = TIMEBOX_MINUTES) -> str:
         )
     started = datetime.now(timezone.utc).replace(microsecond=0)
     ended = started + timedelta(minutes=minutes)
+    mode = "dry-run" if dry_run else "live"
     SESSION_LOG.parent.mkdir(parents=True, exist_ok=True)
     with SESSION_LOG.open("a", encoding="utf-8") as handle:
-        handle.write(f"start {format_utc(started)} {minutes} live\n")
+        handle.write(f"start {format_utc(started)} {minutes} {mode}\n")
     return format_utc(ended)

@@ -6,21 +6,25 @@ import sys
 
 from pair_timer import TIMEBOX_MINUTES, TimeboxRefused, start_timebox
 
+USAGE = "usage: python -m pair_timer start [--minutes N] [--dry-run]"
+
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
-    if not args or args[0] != "start" or not _minutes_flag(args[1:]):
-        print("usage: python -m pair_timer start [--minutes N]", file=sys.stderr)
+    parsed = _parse_start(args)
+    if parsed is None:
+        print(USAGE, file=sys.stderr)
         return 2
+    minutes_text, dry_run = parsed
     minutes = TIMEBOX_MINUTES
-    if len(args) == 3:
+    if minutes_text is not None:
         try:
-            minutes = int(args[2])
+            minutes = int(minutes_text)
         except ValueError:
             print("error: --minutes must be an integer", file=sys.stderr)
             return 2
     try:
-        ended = start_timebox(minutes)
+        ended = start_timebox(minutes, dry_run)
     except TimeboxRefused as refused:
         print(refused, file=sys.stderr)
         return 2
@@ -31,8 +35,30 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _minutes_flag(rest: list[str]) -> bool:
-    return rest == [] or (len(rest) == 2 and rest[0] == "--minutes")
+def _parse_start(args: list[str]) -> tuple[str | None, bool] | None:
+    if not args or args[0] != "start":
+        return None
+    minutes_text: str | None = None
+    saw_minutes = False
+    dry_run = False
+    index = 1
+    while index < len(args):
+        token = args[index]
+        if token == "--dry-run":
+            if dry_run:
+                return None
+            dry_run = True
+            index += 1
+            continue
+        if token == "--minutes":
+            if saw_minutes or index + 1 >= len(args):
+                return None
+            saw_minutes = True
+            minutes_text = args[index + 1]
+            index += 2
+            continue
+        return None
+    return minutes_text, dry_run
 
 
 if __name__ == "__main__":
