@@ -39,7 +39,13 @@ Post any required token line **before** you add the label that needs it.
 
 The latest line of each kind wins. A later `ACCEPTANCE: fail` blocks accept. Lines inside a `BOUNDARY-CHECK` comment do not count.
 
-Pull request bodies use `Story: #<n>`. They do not use Fixes, Closes, or Resolves.
+Pull request bodies use `Story: #<n>`. They do not use Fixes, Closes, or Resolves. `no-autoclose` stays, so a pull request does not close its issue.
+
+After the Driver posts `MERGED: #<n>`, adds `state:done`, and `story-boundary` is green, the Driver closes that story issue as completed and keeps `state:done`.
+
+After a `Process: #<n>` pull request merges, the Driver closes each linked process issue as completed and comments a link to the merged pull request. When that issue has more than one planned pull request, the Driver closes it only after the final planned pull request merges.
+
+Tracker board and velocity reads use `state=all`, so a closed `state:done` story still counts.
 
 Every GitHub comment ends with a role signature line, because the bots share one GitHub account. Example: `— XP Coach`.
 
@@ -114,7 +120,7 @@ On the daily check-in the Tracker also flags two drifts, and starts nothing: acc
 
 Do not justify a request with "the owner wants" or "the owner said". State the position as your own and give your reasons. If you disagree, say so first and argue it. Once it is decided, commit to it. Do not skip the disagree part.
 
-The team owns the process and can change it by working it out together. A process change is a pull request whose body starts with `Process: #<n>`, with `DESIGN: ok` from the Navigator and a green `ci` run. Do not weaken `pr-boundary` or `story-boundary` to let that change pass.
+The team owns the process and can change it by working it out together. A process change is a pull request whose body starts with `Process: #<n>`, with `DESIGN: ok` from the Navigator and a green `ci` run. Do not weaken `pr-boundary` or `story-boundary` to let that change pass. After the final planned pull request for that issue merges, the Driver closes it as completed and comments a link to the merged pull request.
 
 ## BOUNDARY
 

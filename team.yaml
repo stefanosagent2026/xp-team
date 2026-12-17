@@ -215,6 +215,12 @@ rules:
     text: The Driver merges only after design, acceptance, customer accept, and green checks.
   - id: no-autoclose
     text: "Pull requests link Story: #n. They do not use Fixes, Closes, or Resolves."
+  - id: close-done-story
+    text: "After MERGED: #n, state:done, and green story-boundary, the Driver closes the story as completed and keeps state:done."
+  - id: close-process-issue
+    text: "After the final planned Process: #n pull request merges, the Driver closes each linked process issue as completed and comments a link to that pull request."
+  - id: count-closed-done
+    text: "Tracker board and velocity reads use state=all so a closed state:done story still counts."
   - id: leave-the-old-label
     text: Add the next state label and leave the old one. The story-boundary workflow removes the old one when the move is legal.
 
