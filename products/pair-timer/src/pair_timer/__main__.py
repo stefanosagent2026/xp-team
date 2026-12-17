@@ -4,13 +4,19 @@ from __future__ import annotations
 
 import sys
 
-from pair_timer import TIMEBOX_MINUTES, TimeboxRefused, start_timebox, switch_role
+from pair_timer import TIMEBOX_MINUTES, TimeboxRefused, session_status, start_timebox, switch_role
 
 USAGE = "usage: python -m pair_timer start [--minutes N] [--dry-run]"
 
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["status"]:
+        timeboxes, switches, open_live = session_status()
+        print(f"timeboxes: {timeboxes}")
+        print(f"switches: {switches}")
+        print(f"open: {'yes' if open_live else 'no'}")
+        return 0
     if args == ["switch"]:
         source, target = switch_role()
         print(f"switch: {source} -> {target}")
