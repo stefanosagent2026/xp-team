@@ -12,6 +12,7 @@ PAGE = Path(__file__).resolve().parents[1] / "src" / "landing" / "index.html"
 ROLES = ("Customer", "Coach", "Tracker", "Driver", "Navigator", "Tester")
 TEMPLATE_URL = "https://github.com/stefanosagent2026/xp-team"
 TEMPLATE_LABEL = "Use the template"
+PUBLIC_URL = "https://stefanosagent2026.github.io/xp-team/"
 
 _IMPORT = re.compile(r"@import\b", re.IGNORECASE)
 _URL = re.compile(r"url\(\s*([\"']?)([^)\"']+)\1\s*\)", re.IGNORECASE)
@@ -42,6 +43,7 @@ class LandingParser(HTMLParser):
         self.anchors: list[tuple[str, str]] = []
         self.script_tags = 0
         self.external_resources: list[tuple[str, str]] = []
+        self.canonical: list[str] = []
         self.styles: list[str] = []
         self._open: list[dict] = []
 
@@ -53,11 +55,18 @@ class LandingParser(HTMLParser):
             self.has_main = True
         if tag == "script":
             self.script_tags += 1
+        if tag == "link" and attr.get("rel", "").lower() == "canonical":
+            self.canonical.append(attr.get("href", ""))
         if tag in {"link", "img", "iframe"}:
+            rel = attr.get("rel", "").lower()
             for key in ("href", "src"):
                 value = attr.get(key, "")
-                if value.lower().startswith(("http://", "https://")):
-                    self.external_resources.append((tag, value))
+                if not value.lower().startswith(("http://", "https://")):
+                    continue
+                # The canonical link names this page. It is not a script, font, or tracker.
+                if tag == "link" and rel == "canonical":
+                    continue
+                self.external_resources.append((tag, value))
         buf = [] if tag in {"h1", "p", "li", "a", "style"} else None
         if tag not in {"meta", "link", "img", "br", "hr", "input", "source", "wbr"}:
             self._open.append({"tag": tag, "buf": buf, "href": attr.get("href", "")})
@@ -124,6 +133,9 @@ class LandingPageTests(unittest.TestCase):
     def test_use_the_template_link(self) -> None:
         labeled = [href for href, text in self.page.anchors if text == TEMPLATE_LABEL]
         self.assertEqual(labeled, [TEMPLATE_URL])
+
+    def test_canonical_public_url(self) -> None:
+        self.assertEqual(self.page.canonical, [PUBLIC_URL])
 
     def test_no_external_script_font_or_tracker(self) -> None:
         self.assertEqual(self.page.script_tags, 0)
