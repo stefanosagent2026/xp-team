@@ -17,8 +17,8 @@ Implementation notes from the story:
 
 Constraints:
 - Read AGENTS.md and follow it.
-- Write a failing test under tests/ first. Then change src/ until it passes.
-- Run: PYTHONPATH=src python -m unittest discover -s tests -v
+- Write a failing test under the product's tests directory first. Pair Timer tests live in products/pair-timer/tests/. Then change that product's src/ until it passes. Pair Timer code lives in products/pair-timer/src/.
+- Run: PYTHONPATH=products/pair-timer/src python -m unittest discover -s products/pair-timer/tests -v
 - Change only what this story needs.
 - Do not edit team.yaml, roles/, routines/, AGENTS.md, docs/coordination.md, or .github/workflows/.
 - Do not edit the story issue.

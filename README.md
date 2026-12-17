@@ -51,14 +51,16 @@ Messages use the HANDOFF and BOUNDARY blocks in [docs/coordination.md](docs/coor
 
 | Workflow | Checks | Does not |
 | --- | --- | --- |
-| `ci` | Template tests, and product tests when `tests/` or `products/*/tests` exists | Decide if the story is done |
+| `ci` | Template tests, and every `products/*/tests` suite | Decide if the story is done |
 | `pr-boundary` | Product changes link `Story: #<n>`, touch a test, and do not edit process files. No Fixes/Closes/Resolves. | Review the design |
 | `story-boundary` | Legal state transitions, acceptance criteria, sign-off lines, a real linked pull request | Know which bot clicked |
 | `sync-labels` | Labels match `team.yaml` | Delete extra labels |
+| `pages` | Publishes `products/landing-page/src/landing/` | Choose a story or edit the site |
+| `wake-relay` | Delivers an issue token or `state:done` to the next role | Comment, label, or decide |
 
 A failed `ci` check goes to the Tracker, then the Driver. A failed boundary check goes to the Coach. Bots still make the decisions. Actions only reject a bad shape. GitHub cannot see which bot acted, because the bots share one GitHub connection. The `by` field in `team.yaml` is enforced by the briefs and the Coach.
 
-Docs-only pull requests do not need a story link. A pull request that changes `src/` or `tests/` does.
+Docs-only pull requests do not need a story link. A pull request that changes a product path under `products/` does.
 
 ## Process and product
 
@@ -66,7 +68,7 @@ Process is the way of working. It stays at the repository root: `team.yaml`, `ro
 
 XP Coach edits `docs/`. The owner approves.
 
-Product is the software this team builds. Today that is `src/` and `tests/`. It is moving to `products/pair-timer/` (code in `products/pair-timer/src/`, tests in `products/pair-timer/tests/`) and `products/landing-page/` (site files in `products/landing-page/`, tests in `products/landing-page/tests/`).
+Product is the software this team builds. It lives under `products/`. Pair Timer code is `products/pair-timer/src/` and its tests are `products/pair-timer/tests/`. The landing page site files are `products/landing-page/src/landing/` and its tests are `products/landing-page/tests/`. GitHub Pages publishes that site to https://stefanosagent2026.github.io/xp-team/.
 
 ## Layout
 
@@ -77,6 +79,8 @@ routines/                 trigger, when, paste-ready instruction
 docs/grok-bot-setup.md    bootstrap steps and the runtime diagram
 docs/coordination.md      HANDOFF, BOUNDARY, tokens, state
 docs/practices.md         XP practices as steps
+products/pair-timer/      Pair Timer code and tests
+products/landing-page/    landing page site files and tests
 templates/                acceptance test, iteration, retro, cloud-agent brief
 sample/stories/           five Pair Timer stories
 iteration/current.md      iteration 1 seed, replaced by an issue after bootstrap

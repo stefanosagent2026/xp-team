@@ -29,14 +29,13 @@ product:
   # root the plan names. That same prefix also matches products/landing-page/tests/.
   # The tests directory stays under test_paths, so a file there still counts as a test.
   code_paths:
-    - src/
     - products/pair-timer/src/
     - products/landing-page/
   test_paths:
-    - tests/
     - products/pair-timer/tests/
     - products/landing-page/tests/
-  test_command: PYTHONPATH=src python -m unittest discover -s tests -v
+  # ci runs this for every products/*/tests suite, and template_tests on its own step.
+  test_command: "shopt -s nullglob; for suite in products/*/tests; do src=\"${suite%/tests}/src\"; if [ -d \"$src\" ]; then PYTHONPATH=\"$src\" python -m unittest discover -s \"$suite\" -v; else python -m unittest discover -s \"$suite\" -v; fi; done"
   process_paths:
     - team.yaml
     - AGENTS.md
@@ -77,6 +76,7 @@ tokens:
   design_ok: "DESIGN: ok"
   design_change: "DESIGN: change"
   pair_go: "PAIR: go"
+  estimate_request: "ESTIMATE REQUEST: #<n>"
   acceptance_pass: "ACCEPTANCE: pass"
   acceptance_fail: "ACCEPTANCE: fail"
   customer_accept: "CUSTOMER: accept"
@@ -194,7 +194,7 @@ rules:
   - id: pair-estimates
     text: Only the Driver and the Navigator estimate. The Customer prioritizes inside the point budget.
   - id: driver-owns-code
-    text: Only the Driver changes src/ or tests/, and only by launching a cloud coding agent.
+    text: Only the Driver changes files under products/, and only by launching a cloud coding agent.
   - id: navigator-does-not-type
     text: The Navigator does not launch a cloud agent, push, or merge.
   - id: tester-signs-acceptance
@@ -265,8 +265,8 @@ handoffs:
     when: "CUSTOMER: reject is on the issue."
   - type: pace.stuck
     from: tracker
-    to: [coach]
-    when: A story stays in progress a full day with no pull request.
+    to: [driver, navigator, tester, customer]
+    when: "Tag exactly one role, the one that owns the next step. Do not fan out. Coach watches and is not the receiver. Flag when, for more than 30 minutes, PAIR: go has no state:in-progress, PR: #n has no DESIGN line, DESIGN: ok with ci green has no ACCEPTANCE line, ACCEPTANCE: pass has no CUSTOMER line, or an agreed estimate has no ESTIMATE RECORDED. Also flag when a story is done and the next planned story has not started."
   - type: ci.failed
     from: tracker
     to: [driver]

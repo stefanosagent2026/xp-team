@@ -15,6 +15,14 @@ Monday at 9:00, or the first night, XP Customer runs the iteration-planning rout
 5. Customer selects the priority prefix that fits and adds `state:planned`.
 6. Tracker opens and closes the iteration issue (`type:iteration` in `team.yaml`). Customer writes and locks the plan on it. Tracker comments that locked plan.
 
+### Iteration slice
+
+Every slice lists its committed stories in one fixed order. It has no conditional branch.
+
+Any prerequisite outside the pair's lane is named next to the story it blocks. A repo setting, a process pull request, and an owner action are that kind of prerequisite.
+
+The Driver starts stories strictly in that order. If a prerequisite changes the order, the Customer updates the slice order on the iteration issue first.
+
 ## User stories
 
 A story is a GitHub issue from `.github/ISSUE_TEMPLATE/user-story.yml`: one user, one want, one reason, and filled acceptance checkboxes. Only the Customer edits that text. A story is not ready until the checkboxes name a command and an observable result.
@@ -25,7 +33,7 @@ Iteration 1 ships three stories: start a timebox, refuse a long one, and `--dry-
 
 ## Test-driven development
 
-The Driver's cloud agent writes a failing test under `tests/`, then changes `src/` until it passes. `AGENTS.md` says the same thing. `pr-boundary` rejects a product pull request that does not touch a test. Actions cannot see which line was written first. The Navigator withholds `DESIGN: ok` when the pull request has no new or changed test.
+The Driver's cloud agent writes a failing test under that product's tests directory (`products/pair-timer/tests/` or `products/landing-page/tests/`), then changes that product's code until it passes. `AGENTS.md` says the same thing. `pr-boundary` rejects a product pull request that does not touch a test. Actions cannot see which line was written first. The Navigator withholds `DESIGN: ok` when the pull request has no new or changed test.
 
 ## Pair programming
 
@@ -39,7 +47,7 @@ The pair is two bots, not two passes by one bot.
 
 ## Continuous integration
 
-Workflow `ci` runs the template tests on every pull request, and the product tests when `tests/` exists. When `products/*/tests` exists, `ci` runs that suite too, with `PYTHONPATH` set to that product's `src/` when that directory exists. A red `ci` run wakes the Tracker, who hands it to the Driver with one tagged line in the XP Handoffs group. The Tester does not pass acceptance on a red run. The Driver does not merge on a red run.
+Workflow `ci` runs the template tests on every pull request, and every suite under `products/*/tests`. When that product has a `src/` directory, `ci` sets `PYTHONPATH` to it. A red `ci` run wakes the Tracker, who hands it to the Driver with one tagged line in the XP Handoffs group. The Tester does not pass acceptance on a red run. The Driver does not merge on a red run.
 
 ## Collective ownership
 
@@ -51,7 +59,7 @@ A refactor is a pull request whose tests stay green and whose story says what be
 
 ## Simple design
 
-Pair Timer is a command-line module under `src/pair_timer/`. No network, no accounts, no GUI, until a story says otherwise. The Navigator's `DESIGN: ok` means the diff does only what the criteria say.
+Pair Timer is a command-line module under `products/pair-timer/src/pair_timer/`. No network, no accounts, no GUI, until a story says otherwise. The Navigator's `DESIGN: ok` means the diff does only what the criteria say.
 
 ## Sustainable pace
 
@@ -61,13 +69,13 @@ One story at a time. One cloud agent at a time. Standup once a weekday. Planning
 
 A retro runs when each iteration closes. The Coach opens it from `templates/retrospective.md`. The Friday retro covers only team-wide topics: token efficiency, the KPI/OKR board, coordination, and patterns that repeat across iterations.
 
-Retros use a blind first round with Coach last. The retro kickoff states the facts and the questions only, with no preferred fix. Each role writes its keep / try / root cause before reading the other replies. The Coach posts its own view and the synthesis only after every role has replied.
+Retros use a blind first round with Coach last. The retro kickoff states the facts and the questions only, with no preferred fix. Each role writes its keep / try / root cause before reading the other replies. The Coach posts its own view and the synthesis only after every role has replied. When a role posts that answer, the chat line is the word posted and the link to the comment, and nothing else, until the Coach posts the synthesis.
 
 The output is one process change. The Customer writes a story if that change needs code. The retro does not reprioritize the backlog by itself.
 
 ## Practices that were only in chat
 
-- Handoffs go only in the XP Handoffs group. Post one line that tags the next bot, for example `@XP Tester HANDOFF design.ok #3`. Only the tagged bot acts. The full HANDOFF block goes on the story or the pull request.
+- Handoffs go only in the XP Handoffs group. Post one line that tags the next bot, one handoff per post, for example `@XP Tester HANDOFF design.ok #3`. Only the tagged bot acts. The line is the log. The wake is the GitHub token or label. The full HANDOFF block goes on the story or the pull request.
 - No private bot-to-bot messages for day-to-day work.
 - No status-only posts in the group. GitHub shows progress. The XP Team group is for blockers, decisions, and process.
 - No routine status updates in the owner's 1:1 chats. Bots message the owner only with a result the owner asked for, or a decision only the owner can make.

@@ -35,6 +35,8 @@ Post any required token line **before** you add the label that needs it.
 | `CUSTOMER: accept` | Customer | `state:accepted` |
 | `MERGED: #<n>` | Driver | `state:done` |
 
+`ESTIMATE REQUEST: #<n>` is its own line on the story. The Driver posts it. It wakes the Navigator. It is not a requirement for a state label.
+
 The latest line of each kind wins. A later `ACCEPTANCE: fail` blocks accept. Lines inside a `BOUNDARY-CHECK` comment do not count.
 
 Pull request bodies use `Story: #<n>`. They do not use Fixes, Closes, or Resolves.
@@ -43,7 +45,9 @@ Every GitHub comment ends with a role signature line, because the bots share one
 
 ## HANDOFF
 
-Handoffs go only in the XP Handoffs group. Post one line that tags the next bot. Only the tagged bot acts. Example: `@XP Tester HANDOFF design.ok #3`.
+Handoffs go only in the XP Handoffs group. Post one line that tags the next bot. One handoff per post. One receiver. Example: `@XP Tester HANDOFF design.ok #3`.
+
+The line is the log. It does not wake the bot. The wake is the GitHub token or label, delivered by the wake-relay workflow. Only the tagged bot acts.
 
 Put the full HANDOFF block on the story or the pull request. That block is the request. Do not send it as a private message. Do not put the handoff line in the XP Team group.
 
@@ -60,7 +64,7 @@ do_not: Do not launch a cloud agent. Do not merge. Do not edit the story.
 
 Required fields: `type`, `from`, `to`, `story`, `pr`, `ask`, `do_not`. Use `pr: none` when there is no pull request. `type` is one of the `handoffs` entries in `team.yaml`.
 
-One receiver acts. Do not fan the same ask out to several bots unless the handoff lists more than one `to`.
+One receiver acts. One post tags one bot. When a handoff lists more than one `to`, post one line per receiver. `pace.stuck` lists every role that might own the next step. Tag exactly one of them. Do not fan that ask out.
 
 There are no private bot-to-bot messages for day-to-day work.
 
@@ -69,6 +73,45 @@ Do not post status-only lines in either group. GitHub shows progress. The XP Tea
 Do not send routine status updates in the owner's 1:1 chats. Message the owner only with a result the owner asked for, or a decision only the owner can make.
 
 Nobody waits on the owner. Each role decides in its own lane. Technical calls go to the pair. Process questions go to XP Coach. Product questions go to XP Customer, the owner's stand-in.
+
+## Wake relay
+
+Workflow `wake-relay` (`.github/workflows/wake-relay.yml`) delivers issue-only wakes. It runs when an issue comment is created and when an issue is labeled. It ignores pull request comments, comments that start with `BOUNDARY-CHECK`, and events from `github-actions[bot]`. A token counts only when it is a line of its own.
+
+It POSTs one small JSON body per target role. The body names the event, the wake, the issue number, the token or label, and the target role. A label wake sends the issue URL instead of a comment URL. The body carries no secret. The routine re-reads the issue on GitHub before it acts.
+
+| Wake | Match | Who |
+| --- | --- | --- |
+| `pair.go` | the line is exactly `PAIR: go` | Driver |
+| `story.accepted` | the line is exactly `CUSTOMER: accept` | Driver |
+| `design.change` | the line is exactly `DESIGN: change` | Driver |
+| `acceptance.fail` | the line is exactly `ACCEPTANCE: fail` | Driver |
+| `design.ok` | the line is exactly `DESIGN: ok` | Tester |
+| `acceptance.pass` | the line is exactly `ACCEPTANCE: pass` | Customer |
+| `estimate.request` | the line is exactly `ESTIMATE REQUEST: #<n>`. The Driver posts it. | Navigator |
+| `pair.start` | a HANDOFF line `type: pair.start` | Navigator |
+| `state.done` | the label `state:done` | Driver always. Customer only when no open story still has `state:planned`. |
+
+Each bot has one repository Actions secret, the URL of that bot's routine: `WAKE_DRIVER`, `WAKE_NAVIGATOR`, `WAKE_TESTER`, `WAKE_CUSTOMER`, `WAKE_COACH`, `WAKE_TRACKER`. The owner adds the values. A missing secret is not a failure: the workflow logs that the target is not configured and exits green. Current routing POSTs to Driver, Navigator, Tester, and Customer. Coach and Tracker have secrets so each bot has a slot. This routing does not POST to them. Routines name the event and the role. They never contain a URL or a secret. No bot writes a URL or a secret on an issue, a pull request, or in a group. The template commits no secret value.
+
+In the same turn as `MERGED: #<n>` and `state:done`, the Driver posts `pair.start` for the next `state:planned` story in the slice's fixed order. If none is left, the Driver tags the Customer so the Customer can end the iteration. A merged process pull request hands off to the role it unblocks, the same way.
+
+When a handoff tags you, or your own routine wakes you, you may check the current iteration's stories for a token waiting on you before you do anything else. Do not scan the board on a group post that is not handing you work. Each role decides for itself whether to do that check. The 30-minute `pace.stuck` check is the backstop.
+
+## Pace
+
+The Tracker flags `pace.stuck` when any of these has been true for more than 30 minutes:
+
+- `PAIR: go` and the story is not `state:in-progress`
+- `PR: #<n>` and the story has no `DESIGN:` line
+- `DESIGN: ok`, and `ci` is green on the pull request's current head, and the story has no `ACCEPTANCE:` line
+- `ACCEPTANCE: pass` and the story has no `CUSTOMER:` line
+- the Driver and the Navigator posted the same estimate, and there is no `ESTIMATE RECORDED`
+- a story is `state:done` and the next `state:planned` story in the slice has not been started
+
+The Tracker posts one line in the XP Handoffs group tagging the role that owns the next step, and puts the full HANDOFF block on the iteration issue. One receiver. Coach watches and is not the receiver. The Tracker does not start the work.
+
+On the daily check-in the Tracker also flags two drifts, and starts nothing: acceptance criteria on open stories, or `test_command` in `team.yaml`, that still name the old root `src/` or `tests/` paths; and a `state:planned` label that the locked slice does not list, or a slice story that is missing `state:planned`.
 
 ## Own your words
 
@@ -87,7 +130,7 @@ to: coach
 rule: driver-owns-code
 actor: customer
 evidence: https://github.com/stefanosagent2026/xp-team/commit/<sha>
-what_happened: Customer edited src/pair_timer/__main__.py.
+what_happened: Customer edited products/pair-timer/src/pair_timer/__main__.py.
 ask: Tell Customer to stop. Ask Driver to revert if the commit should not stay.
 do_not: Do not edit the code yourself.
 ```

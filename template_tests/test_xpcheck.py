@@ -83,14 +83,21 @@ class PullRequestTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_product_pr_needs_a_story_and_a_test(self):
-        errors = xpcheck.check_pr("Ship the timer.", ["src/pair_timer/__main__.py"], self.config)
+        errors = xpcheck.check_pr(
+            "Ship the timer.",
+            ["products/pair-timer/src/pair_timer/__main__.py"],
+            self.config,
+        )
         self.assertTrue(any(error.startswith("pr-story-link") for error in errors))
         self.assertTrue(any(error.startswith("pr-tests") for error in errors))
 
     def test_product_pr_with_story_and_test_passes(self):
         errors = xpcheck.check_pr(
             "Story: #12\n\nAdds the start command.\n",
-            ["src/pair_timer/__main__.py", "tests/test_start.py"],
+            [
+                "products/pair-timer/src/pair_timer/__main__.py",
+                "products/pair-timer/tests/test_start.py",
+            ],
             self.config,
         )
         self.assertEqual(errors, [])
@@ -102,7 +109,11 @@ class PullRequestTests(unittest.TestCase):
     def test_product_pr_cannot_edit_process_files(self):
         errors = xpcheck.check_pr(
             "Story: #12\n",
-            ["src/pair_timer/__main__.py", "tests/test_start.py", "team.yaml"],
+            [
+                "products/pair-timer/src/pair_timer/__main__.py",
+                "products/pair-timer/tests/test_start.py",
+                "team.yaml",
+            ],
             self.config,
         )
         self.assertTrue(any(error.startswith("pr-scope") for error in errors))
