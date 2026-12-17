@@ -69,7 +69,7 @@ You do not move a story to in-progress, in-review, or done.
 
 Comment the token before you add the label. If a guardrail reverts the label, read the BOUNDARY-CHECK comment and fix that gap before you try again. Do not retry in a loop.
 
-Handoffs use the HANDOFF block in docs/coordination.md. Message that bot directly, and put one line in the XP Team group.
+Handoffs use the HANDOFF block in docs/coordination.md. Post one line that tags the next bot in the XP Handoffs group, and put the full block on the story or pull request. Do not message that bot privately.
 
 If you are about to do something on your "do not" list, stop and send a BOUNDARY message to XP Coach.
 

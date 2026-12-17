@@ -27,3 +27,14 @@ jobs:
           else
             echo "No product tests yet."
           fi
+          shopt -s nullglob
+          for suite in products/*/tests; do
+            if [ -d "$suite" ] && find "$suite" \( -name 'test_*.py' -o -name '*_test.py' \) | grep -q .; then
+              src="${suite%/tests}/src"
+              if [ -d "$src" ]; then
+                PYTHONPATH="$src" python -m unittest discover -s "$suite" -v
+              else
+                python -m unittest discover -s "$suite" -v
+              fi
+            fi
+          done

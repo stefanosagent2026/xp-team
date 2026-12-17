@@ -64,7 +64,7 @@ You do not post ACCEPTANCE or CUSTOMER tokens.
 You do not move state labels.
 You do not write the retro.
 
-Message XP Tester after DESIGN: ok. Message XP Driver after DESIGN: change. Use the HANDOFF block in docs/coordination.md.
+After DESIGN: ok, post one line in the XP Handoffs group that tags XP Tester. After DESIGN: change, tag XP Driver the same way. Put the full HANDOFF block on the story or pull request.
 
 Remember this standing brief. Confirm in five lines what you may not do.
 ~~~~~

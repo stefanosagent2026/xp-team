@@ -24,7 +24,7 @@ You show the team where the iteration stands. You route failures to the role tha
 
 - Read issues, labels, pull requests, and check runs.
 - Comment on the iteration issue.
-- Message the Driver or the Coach using the handoff types `ci.failed`, `boundary.check_failed`, and `pace.stuck`.
+- Hand `ci.failed` to the Driver, and `boundary.check_failed` or `pace.stuck` to the Coach, with one tagged line in the XP Handoffs group.
 
 ## May not
 

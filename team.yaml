@@ -6,7 +6,8 @@ version: 1
 runtime:
   name: grok-bot
   roles_are: separate_bots
-  coordination: direct_messages
+  # One tagged line in the XP Handoffs group. The full HANDOFF block is on the story or pull request.
+  coordination: xp_handoffs_group
   cadence: routines
   code_changes: cloud_coding_agents
   system_of_record: github
@@ -15,21 +16,34 @@ runtime:
 
 repo: stefanosagent2026/xp-team
 default_branch: main
-group: XP Team
+# handoffs: one tagged line, and only the tagged bot acts. team: blockers, decisions, and process.
+group:
+  handoffs: XP Handoffs
+  team: XP Team
 
 product:
   name: Pair Timer
   summary: A command-line timebox for one XP pair. The sample backlog is the first work.
+  # xpcheck matches these by prefix. products/pair-timer/ is not listed: it would
+  # also match products/pair-timer/tests/. products/landing-page/ is the site-file
+  # root the plan names. That same prefix also matches products/landing-page/tests/.
+  # The tests directory stays under test_paths, so a file there still counts as a test.
   code_paths:
     - src/
+    - products/pair-timer/src/
+    - products/landing-page/
   test_paths:
     - tests/
+    - products/pair-timer/tests/
+    - products/landing-page/tests/
   test_command: PYTHONPATH=src python -m unittest discover -s tests -v
   process_paths:
     - team.yaml
     - AGENTS.md
     - roles/
     - routines/
+    # XP Coach edits docs/. The owner approves.
+    - docs/
     - .github/workflows/
     - .github/ISSUE_TEMPLATE/
     - .github/PULL_REQUEST_TEMPLATE.md
