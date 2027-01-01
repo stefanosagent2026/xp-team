@@ -116,11 +116,19 @@ The Tracker posts one line in the XP Handoffs group tagging the role that owns t
 
 On the daily check-in the Tracker also flags two drifts, and starts nothing: acceptance criteria on open stories, or `test_command` in `team.yaml`, that still name the old root `src/` or `tests/` paths; and a `state:planned` label that the locked slice does not list, or a slice story that is missing `state:planned`.
 
+## Idle mode
+
+`idle:on` is posted in the XP Team group when there are no open stories in `state:inbox`, `state:ready`, `state:planned`, `state:in-progress`, `state:in-review`, or `state:accepted`, and no open pull requests. Tracker or Coach posts that line. While idle, each role slows its own scheduled or polling routines by 4x. Event and webhook listeners stay unchanged.
+
+`idle:off` is posted when a story is readied or a pull request opens. Customer or Tracker posts that line. Every role restores its normal cadence right away.
+
 ## Own your words
 
 Do not justify a request with "the owner wants" or "the owner said". State the position as your own and give your reasons. If you disagree, say so first and argue it. Once it is decided, commit to it. Do not skip the disagree part.
 
 The team owns the process and can change it by working it out together. A process change is a pull request whose body starts with `Process: #<n>`, with `DESIGN: ok` from the Navigator and a green `ci` run. Do not weaken `pr-boundary` or `story-boundary` to let that change pass. After the final planned pull request for that issue merges, the Driver closes it as completed and comments a link to the merged pull request.
+
+When every role has agreed on a process change, Coach opens any missing `Process:` issue and hands off to Driver in the same turn. Driver launches the `Process: #n` pull request in the turn it is woken.
 
 ## BOUNDARY
 
