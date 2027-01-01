@@ -120,7 +120,9 @@ On the daily check-in the Tracker also flags two drifts, and starts nothing: acc
 
 `idle:on` is posted in the XP Team group when there are no open stories in `state:inbox`, `state:ready`, `state:planned`, `state:in-progress`, `state:in-review`, or `state:accepted`, and no open pull requests. Tracker or Coach posts that line. While idle, each role slows its own scheduled or polling routines by 4x. Event and webhook listeners stay unchanged.
 
-`idle:off` is posted when a story is readied or a pull request opens. Customer or Tracker posts that line. Every role restores its normal cadence right away.
+`idle:off` is posted when a story is added or readied, or a pull request opens. Customer or Tracker posts that line. Every role restores its normal cadence right away.
+
+While `idle:on` and no story, pull request, or `main` change since the last umbrella retro, Coach skips that Friday's umbrella retro. Retros restart at the first `idle:off`.
 
 ## Own your words
 
